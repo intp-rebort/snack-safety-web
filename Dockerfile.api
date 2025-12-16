@@ -1,0 +1,40 @@
+# 后端API Dockerfile
+FROM node:18-alpine
+
+# 设置工作目录
+WORKDIR /app/api
+
+# 安装系统依赖
+RUN apk add --no-cache \
+    curl \
+    && rm -rf /var/cache/apk/*
+
+# 复制package文件
+COPY api/package*.json ./
+
+# 安装依赖
+RUN npm ci --only=production
+
+# 复制后端代码
+COPY api/ ./
+
+# 创建日志目录
+RUN mkdir -p logs uploads
+
+# 创建非root用户
+RUN addgroup -g 1001 -S nodejs
+RUN adduser -S api -u 1001
+
+# 设置文件权限
+RUN chown -R api:nodejs /app
+USER api
+
+# 暴露API端口
+EXPOSE 3001
+
+# 健康检查
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:3001/api/health || exit 1
+
+# 启动API服务
+CMD ["node", "server.js"]

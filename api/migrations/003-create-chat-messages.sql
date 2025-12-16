@@ -1,0 +1,25 @@
+-- 聊天消息表
+CREATE TABLE IF NOT EXISTS `chat_messages` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `user_id` INT NOT NULL COMMENT '用户ID',
+  `message` TEXT NOT NULL COMMENT '消息内容',
+  `message_type` ENUM('text', 'image', 'file') DEFAULT 'text' COMMENT '消息类型',
+  `sender_type` ENUM('user', 'ai', 'system') NOT NULL COMMENT '发送者类型',
+  `ai_response_data` JSON DEFAULT NULL COMMENT 'AI响应数据',
+  `sentiment_score` DECIMAL(3,2) DEFAULT NULL COMMENT '情感分数',
+  `intent` VARCHAR(50) DEFAULT NULL COMMENT '用户意图',
+  `context_data` JSON DEFAULT NULL COMMENT '上下文数据',
+  `parent_message_id` INT DEFAULT NULL COMMENT '父消息ID',
+  `is_read` BOOLEAN DEFAULT FALSE COMMENT '是否已读',
+  `session_id` VARCHAR(100) DEFAULT NULL COMMENT '会话ID',
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `deleted_at` DATETIME DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  INDEX `idx_user_id` (`user_id`),
+  INDEX `idx_sender_type` (`sender_type`),
+  INDEX `idx_session_id` (`session_id`),
+  INDEX `idx_parent_message_id` (`parent_message_id`),
+  INDEX `idx_created_at` (`created_at`),
+  FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='聊天消息表';
